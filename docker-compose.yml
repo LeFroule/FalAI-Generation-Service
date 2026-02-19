@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fal_service}
+      POSTGRES_USER: ${POSTGRES_USER:-fal_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fal_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      - db
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-fal_user}:${POSTGRES_PASSWORD:-fal_password}@db:5432/${POSTGRES_DB:-fal_service}
+      FAL_API_KEY: ${FAL_API_KEY:-changeme}
+      APP_ENV: docker
+    ports:
+      - "8000:8000"
+
+volumes:
+  db_data:
+
