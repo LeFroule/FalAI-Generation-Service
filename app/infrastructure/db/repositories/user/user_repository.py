@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
-
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,19 +24,19 @@ class SQLAlchemyUserRepository(IUserRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_by_api_key(self, api_key: str) -> Optional[User]:
+    async def get_by_api_key(self, api_key: str) -> User | None:
         stmt = select(DBUser).where(DBUser.api_key == api_key, DBUser.is_active.is_(True))
         result = await self._session.execute(stmt)
         db_user = result.scalar_one_or_none()
         return _to_entity(db_user) if db_user else None
 
-    async def get_by_id(self, user_id: int) -> Optional[User]:
+    async def get_by_id(self, user_id: int) -> User | None:
         stmt = select(DBUser).where(DBUser.id == user_id)
         result = await self._session.execute(stmt)
         db_user = result.scalar_one_or_none()
         return _to_entity(db_user) if db_user else None
 
-    async def get_by_external_id(self, external_id: str) -> Optional[User]:
+    async def get_by_external_id(self, external_id: str) -> User | None:
         stmt = select(DBUser).where(DBUser.external_id == external_id)
         result = await self._session.execute(stmt)
         db_user = result.scalar_one_or_none()

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import datetime, UTC
-from typing import Optional
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -56,13 +55,13 @@ class SQLAlchemyGenerationJobRepository(IGenerationJobRepository):
         await self._session.refresh(db_job)
         return _to_entity(db_job)
 
-    async def get_for_user(self, *, user_id: int, job_id: int) -> Optional[GenerationJob]:
+    async def get_for_user(self, *, user_id: int, job_id: int) -> GenerationJob | None:
         stmt = select(DBGenerationJob).where(DBGenerationJob.id == job_id, DBGenerationJob.user_id == user_id)
         result = await self._session.execute(stmt)
         db_job = result.scalar_one_or_none()
         return _to_entity(db_job) if db_job else None
 
-    async def get_by_id(self, job_id: int) -> Optional[GenerationJob]:
+    async def get_by_id(self, job_id: int) -> GenerationJob | None:
         stmt = select(DBGenerationJob).where(DBGenerationJob.id == job_id)
         result = await self._session.execute(stmt)
         db_job = result.scalar_one_or_none()
@@ -73,8 +72,8 @@ class SQLAlchemyGenerationJobRepository(IGenerationJobRepository):
         *,
         job_id: int,
         status: JobStatus,
-        result_url: Optional[str] = None,
-        error_message: Optional[str] = None,
+        result_url: str | None = None,
+        error_message: str | None = None,
     ) -> None:
         values = {"status": status, "updated_at": datetime.now(UTC)}
         if result_url is not None:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 import httpx
 
@@ -37,11 +37,11 @@ class FalClient:
         method: str,
         url: str,
         *,
-        json: Optional[Dict[str, Any]] = None,
+        json: Dict[str, Any] | None = None,
         max_attempts: int = 3,
         base_delay: float = 0.5,
     ) -> httpx.Response:
-        last_exc: Optional[Exception] = None
+        last_exc: Exception | None = None
         for attempt in range(1, max_attempts + 1):
             try:
                 resp = await self._client.request(method, url, json=json)
@@ -68,7 +68,7 @@ class FalClient:
         assert last_exc is not None
         raise last_exc
 
-    async def create_image(self, prompt: str, image_url: Optional[str]) -> Tuple[str, str]:
+    async def create_image(self, prompt: str, image_url: str | None) -> Tuple[str, str]:
         if not image_url:
             raise ValueError("image_url is required for image generation with FlowEdit")
 
@@ -97,7 +97,7 @@ class FalClient:
         return request_id, "queued"
 
     async def create_video(
-        self, prompt: str, image_url: Optional[str]
+        self, prompt: str, image_url: str | None
     ) -> Tuple[str, str]:
         if not image_url:
             raise ValueError("image_url is required for image-to-video generation")
@@ -188,7 +188,7 @@ class ProviderManager:
         self.video_provider = FalClient("video", settings.video_endpoint)
 
     async def _with_fallback(self, provider: FalClient, fn_name: str, *args, **kwargs):
-        last_exc: Optional[Exception] = None
+        last_exc: Exception | None = None
         try:
             fn = getattr(provider, fn_name)
             return await fn(*args, **kwargs), provider.endpoint
@@ -203,13 +203,13 @@ class ProviderManager:
             raise last_exc
         raise RuntimeError("No providers configured")
 
-    async def create_image(self, prompt: str, image_url: Optional[str]):
+    async def create_image(self, prompt: str, image_url: str | None):
         (job_id, initial_status), provider_name = await self._with_fallback(
             self.image_provider, "create_image", prompt, image_url
         )
         return job_id, initial_status, provider_name
 
-    async def create_video(self, prompt: str, image_url: Optional[str]):
+    async def create_video(self, prompt: str, image_url: str | None):
         (job_id, initial_status), provider_name = await self._with_fallback(
             self.video_provider, "create_video", prompt, image_url
         )

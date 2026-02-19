@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import datetime, UTC
-from typing import Optional
 
 from sqlalchemy import (
     Boolean,
@@ -23,8 +22,8 @@ class DBWebhookDelivery(Base):
     target_url: Mapped[str] = mapped_column(String(255), nullable=False)
     attempt: Mapped[int] = mapped_column(Integer, default=0)
     success: Mapped[bool] = mapped_column(Boolean, default=False)
-    last_status_code: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    last_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    last_status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.now(UTC))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
