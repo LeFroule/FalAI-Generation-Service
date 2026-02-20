@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import secrets
 from dataclasses import dataclass
-from datetime import datetime, UTC
 
-from app.domain.entities.user.entities import User
+from fastapi import HTTPException, status
+
 from app.domain.ports.uow import IUnitOfWork
 
 
@@ -19,16 +18,10 @@ class ProcessTopupUseCase:
         async with uow:
             user = await uow.users.get_by_external_id(cmd.external_user_id)
             if user is None:
-                user = User(
-                    id=0,
-                    external_id=cmd.external_user_id,
-                    api_key=secrets.token_urlsafe(32),
-                    balance=0,
-                    callback_url=None,
-                    is_active=True,
-                    created_at=datetime.now(UTC),
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid API key",
                 )
-                user = await uow.users.add(user)
 
             await uow.users.update_balance(user.id, user.balance + cmd.amount)
             await uow.commit()
