@@ -4,7 +4,7 @@
 
 ### Стек
 
-- **Python 3.11**
+- **Python 3.13**
 - **FastAPI**
 - **SQLAlchemy (async) + PostgreSQL 15**
 - **httpx**

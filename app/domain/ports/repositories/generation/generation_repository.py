@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import abc
-from typing import Optional
 
 from app.domain.entities.generation.entities import GenerationJob
 from app.domain.enums.job_status.enum import JobStatus
@@ -13,11 +12,11 @@ class IGenerationJobRepository(abc.ABC):
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def get_for_user(self, *, user_id: int, job_id: int) -> Optional[GenerationJob]:
+    async def get_for_user(self, *, user_id: int, job_id: int) -> GenerationJob | None:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def get_by_id(self, job_id: int) -> Optional[GenerationJob]:
+    async def get_by_id(self, job_id: int) -> GenerationJob | None:
         raise NotImplementedError
 
     @abc.abstractmethod
@@ -26,8 +25,8 @@ class IGenerationJobRepository(abc.ABC):
         *,
         job_id: int,
         status: JobStatus,
-        result_url: Optional[str] = None,
-        error_message: Optional[str] = None,
+        result_url: str | None = None,
+        error_message: str | None = None,
     ) -> None:
         raise NotImplementedError
 

@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, AnyHttpUrl
@@ -38,10 +37,10 @@ def get_metrics() -> IMetrics:
 
 class GenerationBaseRequest(BaseModel):
     prompt: str = Field(..., description="Текстовый промпт")
-    input_image_url: Optional[AnyHttpUrl] = Field(
+    input_image_url: AnyHttpUrl | None = Field(
         None, description="URL изображения для image-to-image или image-to-video"
     )
-    callback_url: Optional[AnyHttpUrl] = Field(
+    callback_url: AnyHttpUrl | None = Field(
         None, description="URL для вебхука по завершению задачи"
     )
 
@@ -55,8 +54,8 @@ class GenerationStatusResponse(BaseModel):
     id: int
     type: GenerationType
     status: JobStatus
-    result_url: Optional[AnyHttpUrl] = None
-    error_message: Optional[str] = None
+    result_url: AnyHttpUrl | None = None
+    error_message: str | None = None
     created_at: datetime
     updated_at: datetime
 

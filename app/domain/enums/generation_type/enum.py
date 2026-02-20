@@ -1,6 +1,6 @@
-import enum
+from enum import StrEnum
 
 
-class GenerationType(str, enum.Enum):
+class GenerationType(StrEnum):
     image = "image"
     video = "video"

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Optional, Type
+from typing import Type
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,9 +14,9 @@ from app.infrastructure.db.repositories.webhook_delivery.webhook_delivery_reposi
 
 
 class SQLAlchemyUnitOfWork(IUnitOfWork):
-    def __init__(self, session: Optional[AsyncSession] = None) -> None:
+    def __init__(self, session: AsyncSession | None = None) -> None:
         self._external_session = session
-        self._session: Optional[AsyncSession] = None
+        self._session: AsyncSession | None = None
 
     async def __aenter__(self) -> "SQLAlchemyUnitOfWork":
         if self._external_session is not None:
@@ -29,7 +29,7 @@ class SQLAlchemyUnitOfWork(IUnitOfWork):
         self.webhook_deliveries = SQLAlchemyWebhookDeliveryRepository(self._session)
         return self
 
-    async def __aexit__(self, exc_type: Optional[Type[BaseException]], exc: Optional[BaseException], tb) -> None:  # noqa: ANN001
+    async def __aexit__(self, exc_type: Type[BaseException] | None, exc: BaseException | None, tb) -> None:  # noqa: ANN001
         try:
             if exc is not None:
                 await self.rollback()

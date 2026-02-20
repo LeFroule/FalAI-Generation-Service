@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 from app.domain.ports.repositories.provider.provider_repository import IGenerationProvider
 from app.infrastructure.clients.fal_client import provider_manager
@@ -8,12 +8,12 @@ from app.infrastructure.clients.fal_client import provider_manager
 
 class ProviderManagerAdapter(IGenerationProvider):
     async def create_image(
-        self, prompt: str, image_url: Optional[str]
+        self, prompt: str, image_url: str | None
     ) -> Tuple[str, str, str]:
         return await provider_manager.create_image(prompt=prompt, image_url=image_url)
 
     async def create_video(
-        self, prompt: str, image_url: Optional[str]
+        self, prompt: str, image_url: str | None
     ) -> Tuple[str, str, str]:
         return await provider_manager.create_video(prompt=prompt, image_url=image_url)
 
